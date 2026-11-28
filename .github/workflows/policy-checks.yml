@@ -1,0 +1,36 @@
+name: Policy checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  policy-checks:
+    name: Routing policy checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install pytest
+        run: python -m pip install pytest
+
+      - name: Run unit tests
+        run: python -m pytest -v
+
+      # "!cancelled()" makes the next two checks run even if an earlier
+      # check failed, so one run shows every problem. Any failure still
+      # fails the job.
+      - name: Validate route origins (RFC 6811)
+        if: ${{ !cancelled() }}
+        run: python rov_validate.py
+
+      - name: Lint router configs
+        if: ${{ !cancelled() }}
+        run: python lint_configs.py

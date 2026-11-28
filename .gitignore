@@ -1,0 +1,4 @@
+# Python caches - recreated automatically, never commit them
+__pycache__/
+*.pyc
+.pytest_cache/
